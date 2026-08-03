@@ -27,7 +27,7 @@ if (-not (Test-Path -LiteralPath ".git")) {
   git init -b main
 }
 
-git add .gitignore .env.example index.html css js netlify README.md deploy.ps1 netlify.toml
+git add .gitignore index.html css js netlify README.md deploy.ps1 netlify.toml
 $PendingChanges = git status --porcelain
 if ($PendingChanges) {
   git commit -m "Build time calculator tool"

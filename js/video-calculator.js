@@ -4,6 +4,9 @@
   const YOUTUBE_OEMBED_ENDPOINT = "https://www.youtube.com/oembed";
   const YOUTUBE_IFRAME_API = "https://www.youtube.com/iframe_api";
   const PLAYLIST_FUNCTION_ENDPOINT = "/api/get-playlist";
+  const PLAYLIST_CACHE_KEY = "timeCalculatorPlaylistCacheV1";
+  const PLAYLIST_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+  const PLAYLIST_CACHE_MAX_ENTRIES = 30;
   const playlistDetails = new Map();
   let videoSequence = 0;
   let youtubeApiPromise;
@@ -73,6 +76,62 @@
 
   function isYouTubePlaylist(url) {
     return Boolean(getPlaylistId(url));
+  }
+
+  function readPlaylistCache() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(PLAYLIST_CACHE_KEY) || "{}");
+      return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function writePlaylistCache(cache) {
+    try {
+      localStorage.setItem(PLAYLIST_CACHE_KEY, JSON.stringify(cache));
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  function getCachedPlaylistResult(url) {
+    const playlistId = getPlaylistId(url);
+    if (!playlistId) return null;
+    const cache = readPlaylistCache();
+    const entry = cache[playlistId];
+    const isValid = entry &&
+      Number.isFinite(Number(entry.totalSeconds)) &&
+      Number(entry.totalSeconds) >= 0 &&
+      Number(entry.expiresAt) > Date.now();
+
+    if (isValid) return { ...entry, totalSeconds: Math.round(Number(entry.totalSeconds)) };
+    if (entry) {
+      delete cache[playlistId];
+      writePlaylistCache(cache);
+    }
+    return null;
+  }
+
+  function savePlaylistResultToCache(url, payload, totalSeconds) {
+    const playlistId = getPlaylistId(url);
+    if (!playlistId) return;
+    const now = Date.now();
+    const cache = readPlaylistCache();
+    cache[playlistId] = {
+      totalSeconds,
+      totalMinutes: Number(payload.totalMinutes) || Number((totalSeconds / 60).toFixed(2)),
+      totalVideos: Number(payload.totalVideos) || 0,
+      unavailableVideos: Number(payload.unavailableVideos) || 0,
+      cachedAt: now,
+      expiresAt: now + PLAYLIST_CACHE_TTL_MS
+    };
+
+    const entries = Object.entries(cache)
+      .sort((a, b) => Number(b[1]?.cachedAt || 0) - Number(a[1]?.cachedAt || 0))
+      .slice(0, PLAYLIST_CACHE_MAX_ENTRIES);
+    writePlaylistCache(Object.fromEntries(entries));
   }
 
   function getYouTubeId(url) {
@@ -204,6 +263,16 @@
   }
 
   async function fetchPlaylistDuration(url) {
+    const cached = getCachedPlaylistResult(url);
+    if (cached) {
+      playlistDetails.set(url.toString(), {
+        totalVideos: Number(cached.totalVideos) || 0,
+        unavailableVideos: Number(cached.unavailableVideos) || 0,
+        cached: true
+      });
+      return cached.totalSeconds;
+    }
+
     const payload = await fetchJson(PLAYLIST_FUNCTION_ENDPOINT, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -221,8 +290,10 @@
 
     playlistDetails.set(url.toString(), {
       totalVideos: Number(payload.totalVideos) || 0,
-      unavailableVideos: Number(payload.unavailableVideos) || 0
+      unavailableVideos: Number(payload.unavailableVideos) || 0,
+      cached: false
     });
+    savePlaylistResultToCache(url, payload, seconds);
     return seconds;
   }
 
@@ -393,7 +464,7 @@
         const parts = window.TimeUtils.totalSecondsToParts(result.value);
         const details = playlistDetails.get(row.dataset.url);
         const suffix = details
-          ? ` · ${details.totalVideos} فيديو${details.unavailableVideos ? ` · ${details.unavailableVideos} غير متاح` : ""}`
+          ? ` · ${details.totalVideos} فيديو${details.unavailableVideos ? ` · ${details.unavailableVideos} غير متاح` : ""}${details.cached ? " · محفوظ" : ""}`
           : "";
         setRowStatus(row, `${window.TimeUtils.formatDuration(parts)}${suffix}`);
       } else {
@@ -420,7 +491,15 @@
     return parts;
   }
 
-  window.VideoUtils = { parseDurationValue, extractDurationFromOEmbed, getYouTubeId, getPlaylistId, isYouTubePlaylist };
+  window.VideoUtils = {
+    parseDurationValue,
+    extractDurationFromOEmbed,
+    getYouTubeId,
+    getPlaylistId,
+    isYouTubePlaylist,
+    getCachedPlaylistResult,
+    savePlaylistResultToCache
+  };
   window.addVideoLink = addVideoLink;
   window.removeVideoLink = removeVideoLink;
   window.fetchVideoDuration = fetchVideoDuration;
