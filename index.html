@@ -1,17 +1,21 @@
 <!doctype html>
 <html lang="ar" dir="rtl" data-theme="dark">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="حاسبة عربية لجمع المدد الزمنية ومدد فيديوهات YouTube وFacebook.">
+  <meta name="description" content="حاسبة عربية لجمع المدد الزمنية ومدد فيديوهات وقوائم تشغيل YouTube.">
   <meta name="theme-color" content="#0b1020">
-  <title>ميزان الوقت | حاسبة المدد والروابط</title>
+  <meta name="author" content="Baraa">
+
+  <title>حاسبة الوقت | حاسبة المدد والروابط</title>
   <link rel="stylesheet" href="css/style.css">
   <script src="js/history.js" defer></script>
   <script src="js/time-calculator.js" defer></script>
   <script src="js/video-calculator.js" defer></script>
   <script src="js/main.js" defer></script>
 </head>
+
 <body>
   <div class="ambient ambient-one" aria-hidden="true"></div>
   <div class="ambient ambient-two" aria-hidden="true"></div>
@@ -21,7 +25,7 @@
       <a class="brand" href="#top" aria-label="الانتقال إلى أعلى الصفحة">
         <span class="brand-mark" aria-hidden="true">⏱</span>
         <span>
-          <strong>ميزان الوقت</strong>
+          <strong>حاسبة الوقت</strong>
           <small>كل دقيقة في مكانها</small>
         </span>
       </a>
@@ -39,7 +43,7 @@
     <main id="top">
       <section class="hero" aria-labelledby="pageTitle">
         <div class="eyebrow"><span></span> أداتان، نتيجة واحدة دقيقة</div>
-        <h1 id="pageTitle">اجمع وقتك.<br><span>واعرف أين يذهب.</span></h1>
+        <h1 id="pageTitle">اجمع وقتك.<br><br><span>واعرف أين يذهب.</span></h1>
         <p>اجمع مددًا متفرقة أو احسب زمن قائمة فيديوهات كاملة، ثم ارجع إلى آخر عملياتك متى احتجت.</p>
         <div class="feature-pills" aria-label="مزايا الأداة">
           <span>⚡ حساب فوري</span>
@@ -64,17 +68,24 @@
           </div>
           <div id="timeRows" class="rows-list" aria-live="polite">
             <div class="time-row" data-row>
-              <label><span>أيام</span><input class="time-input" data-unit="days" type="text" inputmode="numeric" pattern="[0-9٠-٩]*" autocomplete="off" aria-label="عدد الأيام"></label>
-              <label><span>ساعات</span><input class="time-input" data-unit="hours" type="text" inputmode="numeric" pattern="[0-9٠-٩]*" autocomplete="off" aria-label="عدد الساعات"></label>
-              <label><span>دقائق</span><input class="time-input" data-unit="minutes" type="text" inputmode="numeric" pattern="[0-9٠-٩]*" autocomplete="off" aria-label="عدد الدقائق"></label>
-              <label><span>ثوانٍ</span><input class="time-input" data-unit="seconds" type="text" inputmode="numeric" pattern="[0-9٠-٩]*" autocomplete="off" aria-label="عدد الثواني"></label>
-              <button class="icon-button remove-time-row" type="button" aria-label="حذف هذا الصف" title="حذف الصف">×</button>
+              <label><span>أيام</span><input class="time-input" data-unit="days" type="text" inputmode="numeric"
+                  pattern="[0-9٠-٩]*" autocomplete="off" aria-label="عدد الأيام"></label>
+              <label><span>ساعات</span><input class="time-input" data-unit="hours" type="text" inputmode="numeric"
+                  pattern="[0-9٠-٩]*" autocomplete="off" aria-label="عدد الساعات"></label>
+              <label><span>دقائق</span><input class="time-input" data-unit="minutes" type="text" inputmode="numeric"
+                  pattern="[0-9٠-٩]*" autocomplete="off" aria-label="عدد الدقائق"></label>
+              <label><span>ثوانٍ</span><input class="time-input" data-unit="seconds" type="text" inputmode="numeric"
+                  pattern="[0-9٠-٩]*" autocomplete="off" aria-label="عدد الثواني"></label>
+              <button class="icon-button remove-time-row" type="button" aria-label="حذف هذا الصف"
+                title="حذف الصف">×</button>
             </div>
           </div>
 
           <div class="card-actions">
-            <button class="button button-secondary" id="addTimeRowBtn" type="button"><span aria-hidden="true">＋</span> إضافة صف</button>
-            <button class="button button-primary" id="calculateTimeBtn" type="button"><span aria-hidden="true">∑</span> حساب المجموع</button>
+            <button class="button button-secondary" id="addTimeRowBtn" type="button"><span aria-hidden="true">＋</span>
+              إضافة صف</button>
+            <button class="button button-primary" id="calculateTimeBtn" type="button"><span aria-hidden="true">∑</span>
+              حساب المجموع</button>
           </div>
         </article>
 
@@ -82,24 +93,25 @@
           <div class="card-heading">
             <div class="card-icon" aria-hidden="true">▶</div>
             <div>
-              <span class="card-kicker">YouTube + Facebook</span>
-              <h2 id="videoCalculatorTitle">حاسبة الروابط</h2>
-              <p>كوّن قائمة فيديوهات واحصل على مدتها الإجمالية.</p>
+              <span class="card-kicker">YouTube · فيديو أو Playlist</span>
+              <h2 id="videoCalculatorTitle">حاسبة روابط YouTube</h2>
+              <p>اجمع فيديوهات منفردة أو احسب قائمة تشغيل كاملة.</p>
             </div>
           </div>
 
           <div class="auto-fetch-note">
             <span class="auto-fetch-icon" aria-hidden="true">⚡</span>
             <div>
-              <strong>جلب تلقائي بلا مفاتيح</strong>
-              <p>نتحقق من الروابط عبر خدمات oEmbed مباشرة.</p>
+              <strong>دعم قوائم التشغيل بأمان</strong>
+              <p>مدة الفيديو الفردي تُجلب مباشرة، والقوائم تُحسب عبر خادم Netlify.</p>
             </div>
           </div>
 
           <form class="link-composer" id="videoLinkForm" novalidate>
-            <label class="sr-only" for="videoUrlInput">رابط فيديو YouTube أو Facebook</label>
+            <label class="sr-only" for="playlist-input">رابط فيديو أو قائمة تشغيل YouTube</label>
             <span class="input-leading" aria-hidden="true">🔗</span>
-            <input id="videoUrlInput" type="url" inputmode="url" autocomplete="url" placeholder="الصق رابط YouTube أو Facebook هنا">
+            <input id="playlist-input" type="url" inputmode="url" autocomplete="url"
+              placeholder="الصق رابط فيديو أو Playlist من YouTube">
             <button class="button button-secondary" id="addVideoLinkBtn" type="submit">إضافة رابط</button>
           </form>
           <p class="form-message" id="videoFormMessage" role="alert"></p>
@@ -113,7 +125,8 @@
 
           <div class="card-actions video-actions">
             <span class="links-count" id="linksCount">0 روابط</span>
-            <button class="button button-primary" id="calculateVideosBtn" type="button"><span aria-hidden="true">∑</span> حساب المجموع</button>
+            <button class="button button-primary" id="calculate-btn" type="button"><span
+                aria-hidden="true">∑</span> حساب المجموع</button>
           </div>
         </article>
       </section>
@@ -133,7 +146,7 @@
             <div class="result-placeholder">0</div>
             <p>أدخل مددك ثم اضغط «حساب المجموع».</p>
           </article>
-          <article class="result-card" id="videoResult" aria-live="polite">
+          <article class="result-card" id="result" aria-live="polite">
             <div class="result-meta"><span class="result-dot result-dot-purple"></span> مجموع الفيديوهات</div>
             <div class="result-placeholder">0</div>
             <p>أضف روابطك ثم اضغط «حساب المجموع».</p>
@@ -160,6 +173,9 @@
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <noscript><div class="noscript">تحتاج هذه الأداة إلى تفعيل JavaScript لإجراء الحسابات.</div></noscript>
+  <noscript>
+    <div class="noscript">تحتاج هذه الأداة إلى تفعيل JavaScript لإجراء الحسابات.</div>
+  </noscript>
 </body>
+
 </html>

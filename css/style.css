@@ -263,7 +263,6 @@ input.invalid { border-color: var(--danger); box-shadow: 0 0 0 3px rgba(255, 102
 .history-copy small { color: var(--faint); font-size: 9px; }
 .history-result { color: var(--muted); font-size: 11px; text-align: left; font-variant-numeric: tabular-nums; }
 .duration-probe { position: fixed; top: 0; left: -10000px; width: 200px; height: 200px; overflow: hidden; pointer-events: none; }
-.duration-probe-facebook { width: 500px; height: 300px; }
 .history-delete { width: 34px; height: 34px; }
 
 footer { min-height: 140px; display: flex; align-items: center; justify-content: space-between; color: var(--faint); font-size: 11px; }

@@ -61,7 +61,7 @@
     document.getElementById("themeToggle")?.addEventListener("click", toggleTheme);
     document.getElementById("addTimeRowBtn")?.addEventListener("click", window.addTimeRow);
     document.getElementById("calculateTimeBtn")?.addEventListener("click", window.calculateTime);
-    document.getElementById("calculateVideosBtn")?.addEventListener("click", window.calculateVideos);
+    document.getElementById("calculate-btn")?.addEventListener("click", window.calculateVideos);
     document.getElementById("clearHistoryBtn")?.addEventListener("click", window.clearHistory);
 
     document.getElementById("videoLinkForm")?.addEventListener("submit", (event) => {
@@ -88,7 +88,7 @@
       if (button) window.deleteHistoryItem(Number(button.dataset.historyIndex));
     });
 
-    document.getElementById("videoUrlInput")?.addEventListener("input", (event) => {
+    document.getElementById("playlist-input")?.addEventListener("input", (event) => {
       event.target.classList.remove("invalid");
       const message = document.getElementById("videoFormMessage");
       if (message) message.textContent = "";
