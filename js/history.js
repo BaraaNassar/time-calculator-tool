@@ -4,10 +4,18 @@
   const STORAGE_KEY = "timeCalculatorHistory";
   const MAX_ITEMS = 5;
 
+  function toEnglishDigits(value) {
+    return String(value ?? "")
+      .replace(/[٠-٩]/g, (digit) => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit)))
+      .replace(/[۰-۹]/g, (digit) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit)));
+  }
+
   function getHistory() {
     try {
       const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-      return Array.isArray(parsed) ? parsed.slice(0, MAX_ITEMS) : [];
+      return Array.isArray(parsed)
+        ? parsed.slice(0, MAX_ITEMS).map((entry) => ({ ...entry, result: toEnglishDigits(entry.result) }))
+        : [];
     } catch {
       return [];
     }
@@ -25,7 +33,7 @@
   function formatDate(dateValue) {
     const date = new Date(dateValue);
     if (Number.isNaN(date.getTime())) return "تاريخ غير معروف";
-    return new Intl.DateTimeFormat("ar", {
+    return new Intl.DateTimeFormat("ar-u-nu-latn", {
       dateStyle: "medium",
       timeStyle: "short"
     }).format(date);
@@ -66,7 +74,7 @@
 
       const result = document.createElement("span");
       result.className = "history-result";
-      result.textContent = entry.result;
+      result.textContent = toEnglishDigits(entry.result);
 
       const remove = document.createElement("button");
       remove.type = "button";
@@ -83,7 +91,7 @@
 
   function saveToHistory(type, result) {
     const history = getHistory();
-    history.unshift({ type, result, date: new Date().toISOString() });
+    history.unshift({ type, result: toEnglishDigits(result), date: new Date().toISOString() });
     setHistory(history);
     loadHistory();
   }

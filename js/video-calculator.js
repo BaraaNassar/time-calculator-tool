@@ -1,18 +1,56 @@
 (function () {
   "use strict";
 
+  const YOUTUBE_OEMBED_ENDPOINT = "https://www.youtube.com/oembed";
   const FACEBOOK_OEMBED_ENDPOINT = "https://graph.facebook.com/v17.0/oembed_video";
+  const YOUTUBE_IFRAME_API = "https://www.youtube.com/iframe_api";
+  const FACEBOOK_SDK = "https://connect.facebook.net/en_US/sdk.js#xfbml=1&version=v17.0";
   let videoSequence = 0;
+  let youtubeApiPromise;
+  let facebookSdkPromise;
+  let facebookProbeQueue = Promise.resolve();
 
   function parseIsoDuration(value) {
     const match = String(value || "").match(/^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+(?:\.\d+)?)S)?)?$/i);
-    if (!match) throw new Error("صيغة مدة الفيديو غير معروفة.");
+    if (!match) return null;
     return Math.round(
       (Number(match[1]) || 0) * 86400 +
       (Number(match[2]) || 0) * 3600 +
       (Number(match[3]) || 0) * 60 +
       (Number(match[4]) || 0)
     );
+  }
+
+  function parseClockDuration(value) {
+    const normalized = String(value || "").trim();
+    if (!/^\d+(?::\d{1,2}){1,2}$/.test(normalized)) return null;
+    const parts = normalized.split(":").map(Number);
+    if (parts.some((part) => !Number.isFinite(part)) || parts.slice(1).some((part) => part > 59)) return null;
+    if (parts.length === 2) return parts[0] * 60 + parts[1];
+    return parts[0] * 3600 + parts[1] * 60 + parts[2];
+  }
+
+  function parseDurationValue(value) {
+    if (typeof value === "string" && /^P/i.test(value.trim())) return parseIsoDuration(value);
+    if (typeof value === "string" && value.includes(":")) return parseClockDuration(value);
+    const seconds = Number(value);
+    return Number.isFinite(seconds) && seconds >= 0 ? Math.round(seconds) : null;
+  }
+
+  function extractDurationFromOEmbed(payload) {
+    const candidates = [
+      payload?.duration,
+      payload?.duration_seconds,
+      payload?.video_duration,
+      payload?.length,
+      payload?.data?.duration
+    ];
+    for (const candidate of candidates) {
+      if (candidate === undefined || candidate === null || candidate === "") continue;
+      const seconds = parseDurationValue(candidate);
+      if (seconds !== null) return seconds;
+    }
+    return null;
   }
 
   function normalizeUrl(rawUrl) {
@@ -45,55 +83,239 @@
   }
 
   async function fetchJson(url) {
-    const response = await fetch(url.toString(), { headers: { Accept: "application/json" } });
+    let response;
+    try {
+      response = await fetch(url.toString(), { headers: { Accept: "application/json" } });
+    } catch {
+      throw new Error("تعذّر الوصول إلى خدمة oEmbed. تحقق من الاتصال بالإنترنت.");
+    }
     let payload = {};
     try { payload = await response.json(); } catch { /* handled below */ }
     if (!response.ok) {
       const serviceMessage = payload?.error?.message || payload?.error?.errors?.[0]?.reason;
-      throw new Error(serviceMessage || `تعذّر الاتصال بالخدمة (${response.status}).`);
+      throw new Error(serviceMessage || `تعذّر الاتصال بخدمة oEmbed (${response.status}).`);
     }
     return payload;
   }
 
+  function loadYouTubeIframeApi() {
+    if (window.YT?.Player) return Promise.resolve(window.YT);
+    if (youtubeApiPromise) return youtubeApiPromise;
+
+    youtubeApiPromise = new Promise((resolve, reject) => {
+      const previousReady = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = function () {
+        if (typeof previousReady === "function") previousReady();
+        resolve(window.YT);
+      };
+
+      const existingScript = document.querySelector(`script[src="${YOUTUBE_IFRAME_API}"]`);
+      if (existingScript) return;
+      const script = document.createElement("script");
+      script.src = YOUTUBE_IFRAME_API;
+      script.async = true;
+      script.onerror = () => {
+        youtubeApiPromise = null;
+        reject(new Error("تعذّر تحميل مشغّل YouTube لاستخراج المدة."));
+      };
+      document.head.append(script);
+    });
+
+    return youtubeApiPromise;
+  }
+
+  async function getYouTubePlayerDuration(videoId) {
+    const YT = await loadYouTubeIframeApi();
+    return new Promise((resolve, reject) => {
+      const probe = document.createElement("div");
+      probe.className = "duration-probe";
+      probe.id = `youtube-duration-probe-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+      probe.setAttribute("aria-hidden", "true");
+      document.body.append(probe);
+
+      let player;
+      let timer;
+      let poller;
+      let settled = false;
+
+      const finish = (callback, value) => {
+        if (settled) return;
+        settled = true;
+        window.clearTimeout(timer);
+        window.clearInterval(poller);
+        try { player?.destroy(); } catch { probe.remove(); }
+        probe.remove();
+        callback(value);
+      };
+
+      const playerVars = { playsinline: 1, controls: 0 };
+      if (/^https?:$/.test(window.location.protocol)) playerVars.origin = window.location.origin;
+
+      player = new YT.Player(probe.id, {
+        width: "200",
+        height: "200",
+        videoId,
+        playerVars,
+        events: {
+          onReady(event) {
+            const readDuration = () => {
+              const duration = Math.round(Number(event.target.getDuration()));
+              if (Number.isFinite(duration) && duration > 0) finish(resolve, duration);
+            };
+            readDuration();
+            poller = window.setInterval(readDuration, 250);
+          },
+          onError() {
+            finish(reject, new Error("تعذّر على مشغّل YouTube قراءة مدة هذا الفيديو."));
+          }
+        }
+      });
+
+      timer = window.setTimeout(() => {
+        finish(reject, new Error("استغرق استخراج مدة YouTube وقتًا أطول من المتوقع."));
+      }, 12000);
+    });
+  }
+
+  function loadFacebookSdk() {
+    if (window.FB?.XFBML) return Promise.resolve(window.FB);
+    if (facebookSdkPromise) return facebookSdkPromise;
+
+    facebookSdkPromise = new Promise((resolve, reject) => {
+      let checks = 0;
+      const waitForSdk = () => {
+        if (window.FB?.XFBML) {
+          resolve(window.FB);
+          return;
+        }
+        checks += 1;
+        if (checks < 40) window.setTimeout(waitForSdk, 250);
+        else {
+          facebookSdkPromise = null;
+          reject(new Error("تعذّر تهيئة مشغّل Facebook لاستخراج المدة."));
+        }
+      };
+
+      const existingScript = document.querySelector("script[data-facebook-duration-sdk]");
+      if (existingScript) {
+        waitForSdk();
+        return;
+      }
+
+      const script = document.createElement("script");
+      script.src = FACEBOOK_SDK;
+      script.async = true;
+      script.defer = true;
+      script.crossOrigin = "anonymous";
+      script.dataset.facebookDurationSdk = "true";
+      script.onload = waitForSdk;
+      script.onerror = () => {
+        facebookSdkPromise = null;
+        reject(new Error("تعذّر تحميل مشغّل Facebook لاستخراج المدة."));
+      };
+      document.head.append(script);
+    });
+
+    return facebookSdkPromise;
+  }
+
+  async function getFacebookPlayerDuration(url) {
+    const FB = await loadFacebookSdk();
+    return new Promise((resolve, reject) => {
+      const probe = document.createElement("div");
+      probe.className = "duration-probe duration-probe-facebook";
+      probe.setAttribute("aria-hidden", "true");
+
+      const embed = document.createElement("div");
+      embed.className = "fb-video";
+      embed.dataset.href = url.toString();
+      embed.dataset.width = "500";
+      embed.dataset.showText = "false";
+      probe.append(embed);
+      document.body.append(probe);
+
+      let player;
+      let timer;
+      let poller;
+      let settled = false;
+
+      const finish = (callback, value) => {
+        if (settled) return;
+        settled = true;
+        window.clearTimeout(timer);
+        window.clearInterval(poller);
+        try { FB.Event.unsubscribe("xfbml.ready", handleReady); } catch { /* optional SDK cleanup */ }
+        probe.remove();
+        callback(value);
+      };
+
+      const readDuration = () => {
+        let duration = 0;
+        try { duration = Math.round(Number(player?.getDuration())); } catch { /* wait for metadata */ }
+        if (Number.isFinite(duration) && duration > 0) finish(resolve, duration);
+      };
+
+      const handleReady = (message) => {
+        if (message?.type !== "video" || !message.instance) return;
+        player = message.instance;
+        readDuration();
+        poller = window.setInterval(readDuration, 250);
+      };
+
+      FB.Event.subscribe("xfbml.ready", handleReady);
+      FB.XFBML.parse(probe);
+      timer = window.setTimeout(() => {
+        finish(reject, new Error("استجابة Facebook oEmbed لا توفر مدة قابلة للقراءة لهذا الفيديو."));
+      }, 12000);
+    });
+  }
+
+  function queueFacebookPlayerDuration(url) {
+    const task = facebookProbeQueue.then(() => getFacebookPlayerDuration(url));
+    facebookProbeQueue = task.catch(() => undefined);
+    return task;
+  }
+
   async function fetchYouTubeDuration(url) {
     const videoId = getYouTubeId(url);
-    const apiKey = document.getElementById("youtubeApiKey")?.value.trim();
     if (!videoId) throw new Error("تعذّر تحديد معرّف فيديو YouTube.");
-    if (!apiKey) throw new Error("أدخل YouTube API Key أولًا.");
 
-    const endpoint = new URL("https://www.googleapis.com/youtube/v3/videos");
-    endpoint.searchParams.set("part", "contentDetails");
-    endpoint.searchParams.set("id", videoId);
-    endpoint.searchParams.set("key", apiKey);
+    const endpoint = new URL(YOUTUBE_OEMBED_ENDPOINT);
+    endpoint.searchParams.set("url", url.toString());
+    endpoint.searchParams.set("format", "json");
     const payload = await fetchJson(endpoint);
-    const duration = payload?.items?.[0]?.contentDetails?.duration;
-    if (!duration) throw new Error("الفيديو غير موجود أو غير متاح بهذا المفتاح.");
-    return parseIsoDuration(duration);
+    const oEmbedDuration = extractDurationFromOEmbed(payload);
+    if (oEmbedDuration !== null) return oEmbedDuration;
+
+    // YouTube oEmbed validates the video but normally omits its duration.
+    // Read it from the keyless embedded player returned for the same video.
+    return getYouTubePlayerDuration(videoId);
   }
 
   async function fetchFacebookDuration(url) {
-    const accessToken = document.getElementById("facebookAccessToken")?.value.trim();
-    if (!accessToken) throw new Error("أدخل Facebook Access Token أولًا.");
-
     const endpoint = new URL(FACEBOOK_OEMBED_ENDPOINT);
     endpoint.searchParams.set("url", url.toString());
-    endpoint.searchParams.set("access_token", accessToken);
     const payload = await fetchJson(endpoint);
-    const duration = payload?.duration ?? payload?.length ?? payload?.data?.duration;
-    if (duration === undefined || duration === null) {
-      throw new Error("لم تُرجع خدمة Facebook oEmbed مدة هذا الفيديو.");
-    }
-    if (typeof duration === "string" && /^P/i.test(duration)) return parseIsoDuration(duration);
-    const seconds = Number(duration);
-    if (!Number.isFinite(seconds) || seconds < 0) throw new Error("مدة Facebook المسترجعة غير صالحة.");
-    return Math.round(seconds);
+    const duration = extractDurationFromOEmbed(payload);
+    if (duration !== null) return duration;
+
+    // Facebook oEmbed commonly returns only embed markup. Its keyless embedded
+    // player can expose getDuration(), so player probes are queued one at a time.
+    return queueFacebookPlayerDuration(url);
   }
 
   async function fetchVideoDuration(rawUrl) {
     const url = normalizeUrl(rawUrl);
     const platform = getPlatform(url);
-    if (platform === "youtube") return fetchYouTubeDuration(url);
-    if (platform === "facebook") return fetchFacebookDuration(url);
+    try {
+      if (platform === "youtube") return await fetchYouTubeDuration(url);
+      if (platform === "facebook") return await fetchFacebookDuration(url);
+    } catch (error) {
+      if (platform === "facebook" && /access token|oauth|token/i.test(error.message)) {
+        throw new Error("رفضت Facebook طلب oEmbed غير الموثق لهذا الرابط.");
+      }
+      throw error;
+    }
     throw new Error("الرابط غير مدعوم. استخدم YouTube أو Facebook.");
   }
 
@@ -210,7 +432,7 @@
     if (error) {
       result.innerHTML = `
         <div class="result-meta"><span class="result-dot result-dot-purple"></span> مجموع الفيديوهات</div>
-        <div class="result-placeholder">تعذّر الحساب</div>
+        <div class="result-placeholder">0</div>
         <p class="result-error">${error}</p>`;
     } else {
       const warning = failed > 0 ? `<p class="result-warning">تم جمع ${succeeded} وتجاوز ${failed} لوجود أخطاء موضحة بجانب الروابط.</p>` : "";
@@ -263,7 +485,7 @@
     }
 
     if (succeeded === 0) {
-      displayVideoResult(null, { error: "لم نتمكن من جلب مدة أي رابط. راجع المفاتيح والرسائل بجانب الروابط." });
+      displayVideoResult(null, { error: "لم نتمكن من جلب مدة أي رابط. راجع الرسائل الموضحة بجانب الروابط." });
       return null;
     }
 
@@ -275,6 +497,7 @@
     return parts;
   }
 
+  window.VideoUtils = { parseDurationValue, extractDurationFromOEmbed, getYouTubeId };
   window.addVideoLink = addVideoLink;
   window.removeVideoLink = removeVideoLink;
   window.fetchVideoDuration = fetchVideoDuration;

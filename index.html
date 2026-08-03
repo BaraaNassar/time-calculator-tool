@@ -64,10 +64,10 @@
           </div>
           <div id="timeRows" class="rows-list" aria-live="polite">
             <div class="time-row" data-row>
-              <label><span>أيام</span><input class="time-input" data-unit="days" type="number" min="0" step="1" inputmode="numeric" value="0" aria-label="عدد الأيام"></label>
-              <label><span>ساعات</span><input class="time-input" data-unit="hours" type="number" min="0" step="1" inputmode="numeric" value="0" aria-label="عدد الساعات"></label>
-              <label><span>دقائق</span><input class="time-input" data-unit="minutes" type="number" min="0" step="1" inputmode="numeric" value="0" aria-label="عدد الدقائق"></label>
-              <label><span>ثوانٍ</span><input class="time-input" data-unit="seconds" type="number" min="0" step="1" inputmode="numeric" value="0" aria-label="عدد الثواني"></label>
+              <label><span>أيام</span><input class="time-input" data-unit="days" type="text" inputmode="numeric" pattern="[0-9٠-٩]*" autocomplete="off" aria-label="عدد الأيام"></label>
+              <label><span>ساعات</span><input class="time-input" data-unit="hours" type="text" inputmode="numeric" pattern="[0-9٠-٩]*" autocomplete="off" aria-label="عدد الساعات"></label>
+              <label><span>دقائق</span><input class="time-input" data-unit="minutes" type="text" inputmode="numeric" pattern="[0-9٠-٩]*" autocomplete="off" aria-label="عدد الدقائق"></label>
+              <label><span>ثوانٍ</span><input class="time-input" data-unit="seconds" type="text" inputmode="numeric" pattern="[0-9٠-٩]*" autocomplete="off" aria-label="عدد الثواني"></label>
               <button class="icon-button remove-time-row" type="button" aria-label="حذف هذا الصف" title="حذف الصف">×</button>
             </div>
           </div>
@@ -88,21 +88,12 @@
             </div>
           </div>
 
-          <div class="credentials-panel">
-            <details>
-              <summary><span>🔑 مفاتيح خدمات الفيديو</span><span class="summary-hint">مطلوبة لجلب المدد</span></summary>
-              <div class="credentials-grid">
-                <label>
-                  <span>YouTube API Key</span>
-                  <input id="youtubeApiKey" type="password" autocomplete="off" placeholder="AIza..." aria-describedby="keysNotice">
-                </label>
-                <label>
-                  <span>Facebook Access Token</span>
-                  <input id="facebookAccessToken" type="password" autocomplete="off" placeholder="رمز وصول Meta">
-                </label>
-              </div>
-              <p id="keysNotice" class="privacy-note">لا تُحفظ المفاتيح في السجل أو التخزين المحلي.</p>
-            </details>
+          <div class="auto-fetch-note">
+            <span class="auto-fetch-icon" aria-hidden="true">⚡</span>
+            <div>
+              <strong>جلب تلقائي بلا مفاتيح</strong>
+              <p>نتحقق من الروابط عبر خدمات oEmbed مباشرة.</p>
+            </div>
           </div>
 
           <form class="link-composer" id="videoLinkForm" novalidate>
@@ -139,12 +130,12 @@
         <div class="results-grid">
           <article class="result-card" id="timeResult" aria-live="polite">
             <div class="result-meta"><span class="result-dot result-dot-blue"></span> مجموع المدد</div>
-            <div class="result-placeholder">—</div>
+            <div class="result-placeholder">0</div>
             <p>أدخل مددك ثم اضغط «حساب المجموع».</p>
           </article>
           <article class="result-card" id="videoResult" aria-live="polite">
             <div class="result-meta"><span class="result-dot result-dot-purple"></span> مجموع الفيديوهات</div>
-            <div class="result-placeholder">—</div>
+            <div class="result-placeholder">0</div>
             <p>أضف روابطك ثم اضغط «حساب المجموع».</p>
           </article>
         </div>

@@ -8,6 +8,13 @@
     seconds: 1
   };
 
+  function normalizeDigits(value) {
+    if (typeof window.normalizeArabicDigits === "function") {
+      return window.normalizeArabicDigits(value);
+    }
+    return String(value ?? "").replace(/[٠-٩]/g, (digit) => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit)));
+  }
+
   function totalSecondsToParts(totalSeconds) {
     let remaining = Math.max(0, Math.floor(Number(totalSeconds) || 0));
     const days = Math.floor(remaining / UNIT_SECONDS.days);
@@ -32,7 +39,7 @@
     ];
 
     return units.map(([value, label]) => (
-      `<div class="duration-part"><strong>${value.toLocaleString("ar-EG")}</strong><span>${label}</span></div>`
+      `<div class="duration-part"><strong>${String(value)}</strong><span>${label}</span></div>`
     )).join("");
   }
 
@@ -44,11 +51,10 @@
     const input = document.createElement("input");
     input.className = "time-input";
     input.dataset.unit = unit;
-    input.type = "number";
-    input.min = "0";
-    input.step = "1";
+    input.type = "text";
     input.inputMode = "numeric";
-    input.value = "0";
+    input.pattern = "[0-9٠-٩]*";
+    input.autocomplete = "off";
     input.setAttribute("aria-label", `عدد ${label}`);
 
     wrapper.append(caption, input);
@@ -109,8 +115,9 @@
     document.querySelectorAll("#timeRows .time-row").forEach((row) => {
       row.querySelectorAll(".time-input").forEach((input) => {
         input.classList.remove("invalid");
-        const value = Number(input.value || 0);
-        const isInvalid = !Number.isFinite(value) || value < 0 || !Number.isInteger(value);
+        const normalized = normalizeDigits(input.value).trim();
+        const value = normalized === "" ? 0 : Number(normalized);
+        const isInvalid = normalized !== "" && (!/^\d+$/.test(normalized) || !Number.isSafeInteger(value));
         if (isInvalid) {
           input.classList.add("invalid");
           hasInvalidInput = true;

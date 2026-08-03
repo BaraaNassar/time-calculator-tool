@@ -4,6 +4,18 @@
   const THEME_KEY = "timeCalculatorTheme";
   let toastTimer;
 
+  function normalizeArabicDigits(value) {
+    return String(value ?? "")
+      .replace(/[٠-٩]/g, (digit) => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit)))
+      .replace(/[۰-۹]/g, (digit) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit)));
+  }
+
+  function normalizeTimeInput(input) {
+    const normalized = normalizeArabicDigits(input.value).replace(/[^0-9]/g, "");
+    if (input.value !== normalized) input.value = normalized;
+    input.classList.remove("invalid");
+  }
+
   function showToast(message) {
     const toast = document.getElementById("toast");
     if (!toast) return;
@@ -63,7 +75,7 @@
     });
 
     document.getElementById("timeRows")?.addEventListener("input", (event) => {
-      if (event.target.matches(".time-input")) event.target.classList.remove("invalid");
+      if (event.target.matches(".time-input")) normalizeTimeInput(event.target);
     });
 
     document.getElementById("videoLinks")?.addEventListener("click", (event) => {
@@ -92,5 +104,6 @@
   }
 
   window.showToast = showToast;
+  window.normalizeArabicDigits = normalizeArabicDigits;
   document.addEventListener("DOMContentLoaded", initializePage);
 })();
