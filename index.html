@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="حاسبة عربية لجمع المدد الزمنية ومدد فيديوهات YouTube وFacebook.">
+  <meta name="theme-color" content="#0b1020">
+  <title>ميزان الوقت | حاسبة المدد والروابط</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/history.js" defer></script>
+  <script src="js/time-calculator.js" defer></script>
+  <script src="js/video-calculator.js" defer></script>
+  <script src="js/main.js" defer></script>
+</head>
+<body>
+  <div class="ambient ambient-one" aria-hidden="true"></div>
+  <div class="ambient ambient-two" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#top" aria-label="الانتقال إلى أعلى الصفحة">
+        <span class="brand-mark" aria-hidden="true">⏱</span>
+        <span>
+          <strong>ميزان الوقت</strong>
+          <small>كل دقيقة في مكانها</small>
+        </span>
+      </a>
+
+      <button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false" aria-label="تفعيل الوضع المضيء">
+        <span class="theme-toggle-track" aria-hidden="true">
+          <span class="theme-icon theme-icon-sun">☀</span>
+          <span class="theme-toggle-thumb"></span>
+          <span class="theme-icon theme-icon-moon">☾</span>
+        </span>
+        <span id="themeLabel">الوضع المضيء</span>
+      </button>
+    </header>
+
+    <main id="top">
+      <section class="hero" aria-labelledby="pageTitle">
+        <div class="eyebrow"><span></span> أداتان، نتيجة واحدة دقيقة</div>
+        <h1 id="pageTitle">اجمع وقتك.<br><span>واعرف أين يذهب.</span></h1>
+        <p>اجمع مددًا متفرقة أو احسب زمن قائمة فيديوهات كاملة، ثم ارجع إلى آخر عملياتك متى احتجت.</p>
+        <div class="feature-pills" aria-label="مزايا الأداة">
+          <span>⚡ حساب فوري</span>
+          <span>🔒 حفظ محلي</span>
+          <span>↔ متوافق مع الجوال</span>
+        </div>
+      </section>
+
+      <section class="calculators-grid" aria-label="حاسبات الوقت">
+        <article class="calculator-card time-card" aria-labelledby="timeCalculatorTitle">
+          <div class="card-heading">
+            <div class="card-icon" aria-hidden="true">⌛</div>
+            <div>
+              <span class="card-kicker">إدخال يدوي</span>
+              <h2 id="timeCalculatorTitle">حاسبة المدة</h2>
+              <p>أضف عددًا غير محدود من المدد وسنجمعها بدقة.</p>
+            </div>
+          </div>
+
+          <div class="field-labels" aria-hidden="true">
+            <span>أيام</span><span>ساعات</span><span>دقائق</span><span>ثوانٍ</span><span></span>
+          </div>
+          <div id="timeRows" class="rows-list" aria-live="polite">
+            <div class="time-row" data-row>
+              <label><span>أيام</span><input class="time-input" data-unit="days" type="number" min="0" step="1" inputmode="numeric" value="0" aria-label="عدد الأيام"></label>
+              <label><span>ساعات</span><input class="time-input" data-unit="hours" type="number" min="0" step="1" inputmode="numeric" value="0" aria-label="عدد الساعات"></label>
+              <label><span>دقائق</span><input class="time-input" data-unit="minutes" type="number" min="0" step="1" inputmode="numeric" value="0" aria-label="عدد الدقائق"></label>
+              <label><span>ثوانٍ</span><input class="time-input" data-unit="seconds" type="number" min="0" step="1" inputmode="numeric" value="0" aria-label="عدد الثواني"></label>
+              <button class="icon-button remove-time-row" type="button" aria-label="حذف هذا الصف" title="حذف الصف">×</button>
+            </div>
+          </div>
+
+          <div class="card-actions">
+            <button class="button button-secondary" id="addTimeRowBtn" type="button"><span aria-hidden="true">＋</span> إضافة صف</button>
+            <button class="button button-primary" id="calculateTimeBtn" type="button"><span aria-hidden="true">∑</span> حساب المجموع</button>
+          </div>
+        </article>
+
+        <article class="calculator-card video-card" aria-labelledby="videoCalculatorTitle">
+          <div class="card-heading">
+            <div class="card-icon" aria-hidden="true">▶</div>
+            <div>
+              <span class="card-kicker">YouTube + Facebook</span>
+              <h2 id="videoCalculatorTitle">حاسبة الروابط</h2>
+              <p>كوّن قائمة فيديوهات واحصل على مدتها الإجمالية.</p>
+            </div>
+          </div>
+
+          <div class="credentials-panel">
+            <details>
+              <summary><span>🔑 مفاتيح خدمات الفيديو</span><span class="summary-hint">مطلوبة لجلب المدد</span></summary>
+              <div class="credentials-grid">
+                <label>
+                  <span>YouTube API Key</span>
+                  <input id="youtubeApiKey" type="password" autocomplete="off" placeholder="AIza..." aria-describedby="keysNotice">
+                </label>
+                <label>
+                  <span>Facebook Access Token</span>
+                  <input id="facebookAccessToken" type="password" autocomplete="off" placeholder="رمز وصول Meta">
+                </label>
+              </div>
+              <p id="keysNotice" class="privacy-note">لا تُحفظ المفاتيح في السجل أو التخزين المحلي.</p>
+            </details>
+          </div>
+
+          <form class="link-composer" id="videoLinkForm" novalidate>
+            <label class="sr-only" for="videoUrlInput">رابط فيديو YouTube أو Facebook</label>
+            <span class="input-leading" aria-hidden="true">🔗</span>
+            <input id="videoUrlInput" type="url" inputmode="url" autocomplete="url" placeholder="الصق رابط YouTube أو Facebook هنا">
+            <button class="button button-secondary" id="addVideoLinkBtn" type="submit">إضافة رابط</button>
+          </form>
+          <p class="form-message" id="videoFormMessage" role="alert"></p>
+
+          <div id="videoLinks" class="video-links" aria-live="polite">
+            <div class="empty-list" id="videoEmptyState">
+              <span aria-hidden="true">◌</span>
+              <p>لم تُضف روابط بعد</p>
+            </div>
+          </div>
+
+          <div class="card-actions video-actions">
+            <span class="links-count" id="linksCount">0 روابط</span>
+            <button class="button button-primary" id="calculateVideosBtn" type="button"><span aria-hidden="true">∑</span> حساب المجموع</button>
+          </div>
+        </article>
+      </section>
+
+      <section class="results-section" aria-labelledby="resultsTitle">
+        <div class="section-heading">
+          <div>
+            <span class="section-kicker">الخلاصة</span>
+            <h2 id="resultsTitle">النتائج</h2>
+          </div>
+          <p>تُعرض نتيجة كل حاسبة بصورة مستقلة.</p>
+        </div>
+
+        <div class="results-grid">
+          <article class="result-card" id="timeResult" aria-live="polite">
+            <div class="result-meta"><span class="result-dot result-dot-blue"></span> مجموع المدد</div>
+            <div class="result-placeholder">—</div>
+            <p>أدخل مددك ثم اضغط «حساب المجموع».</p>
+          </article>
+          <article class="result-card" id="videoResult" aria-live="polite">
+            <div class="result-meta"><span class="result-dot result-dot-purple"></span> مجموع الفيديوهات</div>
+            <div class="result-placeholder">—</div>
+            <p>أضف روابطك ثم اضغط «حساب المجموع».</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="history-section" aria-labelledby="historyTitle">
+        <div class="section-heading history-heading">
+          <div>
+            <span class="section-kicker">محفوظ على جهازك</span>
+            <h2 id="historyTitle">آخر العمليات</h2>
+          </div>
+          <button class="text-button" id="clearHistoryBtn" type="button">🗑 مسح السجل</button>
+        </div>
+        <div id="historyList" class="history-list" aria-live="polite"></div>
+      </section>
+    </main>
+
+    <footer>
+      <p>صُممت لتوفّر وقتك، لا لتستهلكه.</p>
+      <a href="#top">العودة للأعلى ↑</a>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <noscript><div class="noscript">تحتاج هذه الأداة إلى تفعيل JavaScript لإجراء الحسابات.</div></noscript>
+</body>
+</html>
