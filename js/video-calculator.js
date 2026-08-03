@@ -3,10 +3,11 @@
 
   const YOUTUBE_OEMBED_ENDPOINT = "https://www.youtube.com/oembed";
   const YOUTUBE_IFRAME_API = "https://www.youtube.com/iframe_api";
-  const PLAYLIST_FUNCTION_ENDPOINT = "/api/get-playlist";
-  const PLAYLIST_CACHE_KEY = "timeCalculatorPlaylistCacheV1";
+  const PLAYLIST_CACHE_KEY = "timeCalculatorPlaylistCacheV2";
   const PLAYLIST_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
   const PLAYLIST_CACHE_MAX_ENTRIES = 30;
+  const PLAYLIST_DURATION_CONCURRENCY = 4;
+  const MAX_PLAYLIST_VIDEOS = 200;
   const playlistDetails = new Map();
   let videoSequence = 0;
   let youtubeApiPromise;
@@ -234,8 +235,8 @@
               const duration = Math.round(Number(event.target.getDuration()));
               if (Number.isFinite(duration) && duration > 0) finish(resolve, duration);
             };
-            readDuration();
             poller = window.setInterval(readDuration, 250);
+            readDuration();
           },
           onError() {
             finish(reject, new Error("تعذّر على مشغّل YouTube قراءة مدة هذا الفيديو."));
@@ -247,6 +248,89 @@
         finish(reject, new Error("استغرق استخراج مدة YouTube وقتًا أطول من المتوقع."));
       }, 12000);
     });
+  }
+
+  async function getYouTubePlaylistVideoIds(playlistId) {
+    const YT = await loadYouTubeIframeApi();
+    return new Promise((resolve, reject) => {
+      const probe = document.createElement("div");
+      probe.className = "duration-probe";
+      probe.id = `youtube-playlist-probe-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+      probe.setAttribute("aria-hidden", "true");
+      document.body.append(probe);
+
+      let player;
+      let timer;
+      let poller;
+      let settled = false;
+
+      const finish = (callback, value) => {
+        if (settled) return;
+        settled = true;
+        window.clearTimeout(timer);
+        window.clearInterval(poller);
+        try { player?.destroy(); } catch { probe.remove(); }
+        probe.remove();
+        callback(value);
+      };
+
+      const readPlaylist = () => {
+        let videoIds = [];
+        try { videoIds = player?.getPlaylist?.() || []; } catch { /* wait until the list is cued */ }
+        if (videoIds.length > MAX_PLAYLIST_VIDEOS) {
+          finish(reject, new Error(`تتجاوز القائمة حد المتصفح البالغ ${MAX_PLAYLIST_VIDEOS} فيديو.`));
+        } else if (videoIds.length > 0) {
+          finish(resolve, videoIds.map(String));
+        }
+      };
+
+      const playerVars = { playsinline: 1, controls: 0, listType: "playlist", list: playlistId };
+      if (/^https?:$/.test(window.location.protocol)) playerVars.origin = window.location.origin;
+
+      player = new YT.Player(probe.id, {
+        width: "200",
+        height: "200",
+        playerVars,
+        events: {
+          onReady(event) {
+            try {
+              event.target.cuePlaylist({ listType: "playlist", list: playlistId, index: 0, startSeconds: 0 });
+              poller = window.setInterval(readPlaylist, 250);
+              readPlaylist();
+            } catch {
+              finish(reject, new Error("تعذّر تحميل قائمة تشغيل YouTube داخل المتصفح."));
+            }
+          },
+          onStateChange(event) {
+            if (event.data === YT.PlayerState.CUED) readPlaylist();
+          },
+          onError() {
+            finish(reject, new Error("قائمة التشغيل خاصة أو غير متاحة للتضمين."));
+          }
+        }
+      });
+
+      timer = window.setTimeout(() => {
+        finish(reject, new Error("استغرق تحميل قائمة التشغيل وقتًا أطول من المتوقع."));
+      }, 15000);
+    });
+  }
+
+  async function mapWithConcurrency(items, concurrency, mapper) {
+    const results = new Array(items.length);
+    let nextIndex = 0;
+
+    async function worker() {
+      while (nextIndex < items.length) {
+        const currentIndex = nextIndex;
+        nextIndex += 1;
+        results[currentIndex] = await mapper(items[currentIndex], currentIndex);
+      }
+    }
+
+    const workerCount = Math.min(concurrency, items.length);
+    await Promise.all(Array.from({ length: workerCount }, () => worker()));
+    return results;
   }
 
   async function fetchSingleVideoDuration(url) {
@@ -273,24 +357,31 @@
       return cached.totalSeconds;
     }
 
-    const payload = await fetchJson(PLAYLIST_FUNCTION_ENDPOINT, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ playlistUrl: url.toString() })
+    const playlistId = getPlaylistId(url);
+    const videoIds = await getYouTubePlaylistVideoIds(playlistId);
+    const durations = await mapWithConcurrency(videoIds, PLAYLIST_DURATION_CONCURRENCY, async (videoId) => {
+      try {
+        return await getYouTubePlayerDuration(videoId);
+      } catch {
+        return null;
+      }
     });
 
-    const totalSeconds = Number(payload.totalSeconds);
-    const totalMinutes = Number(payload.totalMinutes);
-    const seconds = Number.isFinite(totalSeconds) && totalSeconds >= 0
-      ? Math.round(totalSeconds)
-      : Number.isFinite(totalMinutes) && totalMinutes >= 0
-        ? Math.round(totalMinutes * 60)
-        : null;
-    if (seconds === null) throw new Error("لم تُرجع الدالة مدة صالحة لقائمة التشغيل.");
+    const availableDurations = durations.filter((duration) => Number.isFinite(duration));
+    const seconds = availableDurations.reduce((total, duration) => total + duration, 0);
+    const unavailableVideos = videoIds.length - availableDurations.length;
+    if (!availableDurations.length) throw new Error("تعذّر قراءة مدة أي فيديو متاح داخل القائمة.");
+
+    const payload = {
+      totalSeconds: seconds,
+      totalMinutes: Number((seconds / 60).toFixed(2)),
+      totalVideos: videoIds.length,
+      unavailableVideos
+    };
 
     playlistDetails.set(url.toString(), {
-      totalVideos: Number(payload.totalVideos) || 0,
-      unavailableVideos: Number(payload.unavailableVideos) || 0,
+      totalVideos: videoIds.length,
+      unavailableVideos,
       cached: false
     });
     savePlaylistResultToCache(url, payload, seconds);
@@ -497,6 +588,8 @@
     getYouTubeId,
     getPlaylistId,
     isYouTubePlaylist,
+    getYouTubePlaylistVideoIds,
+    mapWithConcurrency,
     getCachedPlaylistResult,
     savePlaylistResultToCache
   };
