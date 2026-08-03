@@ -8,7 +8,7 @@
 - تحويل الأرقام العربية إلى إنجليزية أثناء الإدخال.
 - حساب مدة فيديو YouTube منفرد عبر oEmbed وIFrame Player.
 - اكتشاف Playlist تلقائيًا عند وجود `list=` في الرابط.
-- حساب قوائم التشغيل عبر Netlify Function وخدمة `yt-api.com`.
+- حساب قوائم التشغيل عبر Netlify Function وخدمة `ytdl-apis.vercel.app`.
 - حفظ نتيجة كل Playlist في `localStorage` لمدة 24 ساعة لتقليل استهلاك الطلبات.
 - الاحتفاظ بأحدث 30 قائمة مخزنة فقط لمنع تضخم تخزين المتصفح.
 - سجل محلي لآخر خمس عمليات ووضع داكن/مضيء.
@@ -43,7 +43,7 @@ time-calculator-tool/
 5. تستدعي Netlify Function العنوان:
 
 ```text
-https://yt-api.com/api/playlistItems?playlistId=PLAYLIST_ID
+https://ytdl-apis.vercel.app/api/playlist?playlistId=PLAYLIST_ID
 ```
 
 6. تقرأ الدالة `Duration` أو `duration` من `contentDetails`، وتدعم مدة ISO 8601 مثل `PT1H2M3S` أو مدة الساعة مثل `01:02:03` أو عدد الثواني.

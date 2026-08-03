@@ -1,6 +1,6 @@
 "use strict";
 
-const PLAYLIST_API_ENDPOINT = "https://yt-api.com/api/playlistItems";
+const PLAYLIST_API_ENDPOINT = "https://ytdl-apis.vercel.app/api/playlist";
 const MAX_PLAYLIST_ITEMS = 5000;
 
 function jsonResponse(statusCode, payload) {
@@ -79,10 +79,19 @@ function extractItems(payload) {
   const candidates = [
     payload?.items,
     payload?.data?.items,
+    payload?.data?.videos,
+    payload?.data?.playlist?.items,
+    payload?.data?.playlist?.videos,
     payload?.data,
     payload?.playlistItems,
     payload?.videos,
-    payload?.result?.items
+    payload?.playlist?.items,
+    payload?.playlist?.videos,
+    payload?.result?.items,
+    payload?.result?.videos,
+    payload?.result?.playlist?.items,
+    payload?.result?.playlist?.videos,
+    payload?.result
   ];
   return candidates.find(Array.isArray) || [];
 }
@@ -92,9 +101,12 @@ function getItemDuration(item) {
   const candidates = [
     contentDetails.Duration,
     contentDetails.duration,
+    item?.details?.Duration,
+    item?.details?.duration,
     item?.Duration,
     item?.duration,
-    item?.durationSeconds
+    item?.durationSeconds,
+    item?.videoDetails?.lengthSeconds
   ];
   for (const candidate of candidates) {
     if (candidate === undefined || candidate === null || candidate === "") continue;
