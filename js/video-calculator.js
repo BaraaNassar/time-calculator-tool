@@ -363,7 +363,7 @@
     // Send only the normalized playlist ID so every visitor requesting the same
     // playlist can share Netlify's 24-hour server-side cache entry.
     const params = new URLSearchParams({ playlistId });
-    const payload = await fetchJson(`/api/get-playlist?${params.toString()}`);
+    const payload = await fetchJson(`/.netlify/functions/get-playlist?${params.toString()}`);
     const seconds = parseDurationValue(payload.totalSeconds);
 
     if (seconds === null) {

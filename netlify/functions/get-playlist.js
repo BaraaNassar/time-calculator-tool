@@ -3,22 +3,24 @@
 const YOUTUBE_API_BASE = "https://www.googleapis.com/youtube/v3";
 const YOUTUBE_API_BATCH_SIZE = 50;
 
-function jsonResponse(payload, status = 200, cacheVary = "") {
+function jsonResult(payload, statusCode = 200, cacheVary = "") {
   const headers = {
-    // Keep browsers from maintaining a second HTTP cache. The existing
-    // localStorage playlist cache in video-calculator.js remains in control.
+    "Content-Type": "application/json; charset=utf-8",
     "Cache-Control": "no-store"
   };
 
-  // Successful playlist results are shared across visitors for 24 hours on
-  // Netlify's CDN. `durable` lets edge nodes reuse one shared cached result,
-  // which reduces both Function invocations and YouTube Data API requests.
-  if (status >= 200 && status < 300 && cacheVary) {
+  // Cache successful playlist calculations on Netlify's shared CDN for 24 hours.
+  // Browsers still rely on the existing localStorage cache in video-calculator.js.
+  if (statusCode >= 200 && statusCode < 300 && cacheVary) {
     headers["Netlify-CDN-Cache-Control"] = "public, durable, s-maxage=86400";
     headers["Netlify-Vary"] = cacheVary;
   }
 
-  return Response.json(payload, { status, headers });
+  return {
+    statusCode,
+    headers,
+    body: JSON.stringify(payload)
+  };
 }
 
 function parseIsoDuration(value) {
@@ -33,23 +35,6 @@ function parseIsoDuration(value) {
     (Number(match[3]) || 0) * 60 +
     (Number(match[4]) || 0)
   );
-}
-
-function isYouTubeHost(url) {
-  const host = url.hostname.replace(/^www\./, "").toLowerCase();
-  return ["youtube.com", "m.youtube.com", "music.youtube.com", "youtu.be"].includes(host);
-}
-
-function getPlaylistId(rawUrl) {
-  let url;
-  try {
-    url = new URL(String(rawUrl || "").trim());
-  } catch {
-    return "";
-  }
-
-  if (!/^https?:$/.test(url.protocol) || !isYouTubeHost(url)) return "";
-  return url.searchParams.get("list") || "";
 }
 
 function chunk(items, size) {
@@ -80,7 +65,7 @@ async function fetchYouTubeJson(endpoint, params, apiKey) {
   try {
     payload = await response.json();
   } catch {
-    // Handled by the status check below.
+    // The status handling below will return a safe error message.
   }
 
   if (!response.ok) {
@@ -140,34 +125,26 @@ async function getVideoDurations(videoIds, apiKey) {
   return durationById;
 }
 
-async function handleRequest(request) {
-  if (request.method !== "GET") {
-    return jsonResponse({ error: "الطريقة غير مدعومة." }, 405);
+exports.handler = async function handler(event) {
+  const method = event.httpMethod || "GET";
+  if (method !== "GET") {
+    return jsonResult({ error: "الطريقة غير مدعومة." }, 405);
   }
 
   const apiKey = process.env.YOUTUBE_API_KEY;
   if (!apiKey) {
-    return jsonResponse({ error: "مفتاح YouTube API غير مضبوط على الخادم." }, 500);
+    return jsonResult({ error: "مفتاح YouTube API غير مضبوط على الخادم." }, 500);
   }
 
-  const requestUrl = new URL(request.url);
-  const directPlaylistId = (requestUrl.searchParams.get("playlistId") || "").trim();
-  const playlistUrl = requestUrl.searchParams.get("url") || "";
-  const playlistId = directPlaylistId || getPlaylistId(playlistUrl);
-  const hasValidPlaylistId = /^[A-Za-z0-9_-]{10,100}$/.test(playlistId);
-
-  if (!hasValidPlaylistId) {
-    return jsonResponse({ error: "أرسل رابط Playlist صحيحًا من YouTube." }, 400);
+  const playlistId = String(event.queryStringParameters?.playlistId || "").trim();
+  if (!/^[A-Za-z0-9_-]{10,100}$/.test(playlistId)) {
+    return jsonResult({ error: "أرسل Playlist ID صحيحًا من YouTube." }, 400);
   }
-
-  // New frontend requests use only playlistId, so equivalent YouTube URL forms
-  // share the same cache entry. `url` remains supported for backwards compatibility.
-  const cacheVary = directPlaylistId ? "query=playlistId" : "query=url";
 
   try {
     const videoIds = await getPlaylistVideoIds(playlistId, apiKey);
     if (!videoIds.length) {
-      return jsonResponse({ error: "قائمة التشغيل فارغة أو لا تحتوي فيديوهات متاحة." }, 404);
+      return jsonResult({ error: "قائمة التشغيل فارغة أو لا تحتوي فيديوهات متاحة." }, 404);
     }
 
     const durationById = await getVideoDurations(videoIds, apiKey);
@@ -184,39 +161,31 @@ async function handleRequest(request) {
     }
 
     if (unavailableVideos === videoIds.length) {
-      return jsonResponse({ error: "تعذّر قراءة مدة أي فيديو متاح داخل القائمة." }, 422);
+      return jsonResult({ error: "تعذّر قراءة مدة أي فيديو متاح داخل القائمة." }, 422);
     }
 
-    return jsonResponse({
+    return jsonResult({
       totalSeconds,
       totalMinutes: Number((totalSeconds / 60).toFixed(2)),
       totalVideos: videoIds.length,
       unavailableVideos
-    }, 200, cacheVary);
+    }, 200, "query=playlistId");
   } catch (error) {
     if (error?.message === "YOUTUBE_UNREACHABLE") {
-      return jsonResponse({ error: "تعذّر الوصول إلى YouTube حاليًا. حاول مرة أخرى." }, 502);
+      return jsonResult({ error: "تعذّر الوصول إلى YouTube حاليًا. حاول مرة أخرى." }, 502);
     }
 
     if (error?.message === "YOUTUBE_API_ERROR") {
       if (error.status === 404 || error.reason === "playlistNotFound") {
-        return jsonResponse({ error: "قائمة التشغيل غير موجودة أو غير متاحة." }, 404);
+        return jsonResult({ error: "قائمة التشغيل غير موجودة أو غير متاحة." }, 404);
       }
       if (error.status === 403) {
-        return jsonResponse({ error: "تعذّر الوصول إلى قائمة التشغيل أو تم رفض طلب YouTube API." }, 403);
+        return jsonResult({ error: "تعذّر الوصول إلى قائمة التشغيل أو تم رفض طلب YouTube API." }, 403);
       }
-      return jsonResponse({ error: "تعذّر جلب بيانات قائمة التشغيل من YouTube." }, 502);
+      return jsonResult({ error: "تعذّر جلب بيانات قائمة التشغيل من YouTube." }, 502);
     }
 
     console.error("get-playlist failed:", error?.message || error);
-    return jsonResponse({ error: "حدث خطأ أثناء حساب مدة قائمة التشغيل." }, 500);
+    return jsonResult({ error: "حدث خطأ أثناء حساب مدة قائمة التشغيل." }, 500);
   }
-}
-
-module.exports = {
-  config: {
-    path: "/api/get-playlist",
-    method: "GET"
-  },
-  fetch: handleRequest
 };
