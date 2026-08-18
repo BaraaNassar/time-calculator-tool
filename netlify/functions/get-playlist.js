@@ -3,13 +3,22 @@
 const YOUTUBE_API_BASE = "https://www.googleapis.com/youtube/v3";
 const YOUTUBE_API_BATCH_SIZE = 50;
 
-function jsonResponse(payload, status = 200) {
-  return Response.json(payload, {
-    status,
-    headers: {
-      "Cache-Control": "no-store"
-    }
-  });
+function jsonResponse(payload, status = 200, cacheVary = "") {
+  const headers = {
+    // Keep browsers from maintaining a second HTTP cache. The existing
+    // localStorage playlist cache in video-calculator.js remains in control.
+    "Cache-Control": "no-store"
+  };
+
+  // Successful playlist results are shared across visitors for 24 hours on
+  // Netlify's CDN. `durable` lets edge nodes reuse one shared cached result,
+  // which reduces both Function invocations and YouTube Data API requests.
+  if (status >= 200 && status < 300 && cacheVary) {
+    headers["Netlify-CDN-Cache-Control"] = "public, durable, s-maxage=86400";
+    headers["Netlify-Vary"] = cacheVary;
+  }
+
+  return Response.json(payload, { status, headers });
 }
 
 function parseIsoDuration(value) {
@@ -142,12 +151,18 @@ async function handleRequest(request) {
   }
 
   const requestUrl = new URL(request.url);
+  const directPlaylistId = (requestUrl.searchParams.get("playlistId") || "").trim();
   const playlistUrl = requestUrl.searchParams.get("url") || "";
-  const playlistId = getPlaylistId(playlistUrl);
+  const playlistId = directPlaylistId || getPlaylistId(playlistUrl);
+  const hasValidPlaylistId = /^[A-Za-z0-9_-]{10,100}$/.test(playlistId);
 
-  if (!playlistId) {
+  if (!hasValidPlaylistId) {
     return jsonResponse({ error: "أرسل رابط Playlist صحيحًا من YouTube." }, 400);
   }
+
+  // New frontend requests use only playlistId, so equivalent YouTube URL forms
+  // share the same cache entry. `url` remains supported for backwards compatibility.
+  const cacheVary = directPlaylistId ? "query=playlistId" : "query=url";
 
   try {
     const videoIds = await getPlaylistVideoIds(playlistId, apiKey);
@@ -177,7 +192,7 @@ async function handleRequest(request) {
       totalMinutes: Number((totalSeconds / 60).toFixed(2)),
       totalVideos: videoIds.length,
       unavailableVideos
-    });
+    }, 200, cacheVary);
   } catch (error) {
     if (error?.message === "YOUTUBE_UNREACHABLE") {
       return jsonResponse({ error: "تعذّر الوصول إلى YouTube حاليًا. حاول مرة أخرى." }, 502);

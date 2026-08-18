@@ -358,30 +358,21 @@
     }
 
     const playlistId = getPlaylistId(url);
-    const videoIds = await getYouTubePlaylistVideoIds(playlistId);
-    const durations = await mapWithConcurrency(videoIds, PLAYLIST_DURATION_CONCURRENCY, async (videoId) => {
-      try {
-        return await getYouTubePlayerDuration(videoId);
-      } catch {
-        return null;
-      }
-    });
+    if (!playlistId) throw new Error("تعذّر تحديد معرّف قائمة التشغيل.");
 
-    const availableDurations = durations.filter((duration) => Number.isFinite(duration));
-    const seconds = availableDurations.reduce((total, duration) => total + duration, 0);
-    const unavailableVideos = videoIds.length - availableDurations.length;
-    if (!availableDurations.length) throw new Error("تعذّر قراءة مدة أي فيديو متاح داخل القائمة.");
+    // Send only the normalized playlist ID so every visitor requesting the same
+    // playlist can share Netlify's 24-hour server-side cache entry.
+    const params = new URLSearchParams({ playlistId });
+    const payload = await fetchJson(`/api/get-playlist?${params.toString()}`);
+    const seconds = parseDurationValue(payload.totalSeconds);
 
-    const payload = {
-      totalSeconds: seconds,
-      totalMinutes: Number((seconds / 60).toFixed(2)),
-      totalVideos: videoIds.length,
-      unavailableVideos
-    };
+    if (seconds === null) {
+      throw new Error("استجابة غير صالحة من خدمة قوائم التشغيل.");
+    }
 
     playlistDetails.set(url.toString(), {
-      totalVideos: videoIds.length,
-      unavailableVideos,
+      totalVideos: Number(payload.totalVideos) || 0,
+      unavailableVideos: Number(payload.unavailableVideos) || 0,
       cached: false
     });
     savePlaylistResultToCache(url, payload, seconds);
