@@ -87,6 +87,78 @@
           "price": "0",
           "priceCurrency": "USD"
         }
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://time-calculator-tool.netlify.app/#faq",
+        "url": "https://time-calculator-tool.netlify.app/#faq",
+        "inLanguage": "ar",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "ما هي حاسبة الوقت؟",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "حاسبة الوقت هي أداة مجانية تساعدك على جمع عدة مدد زمنية بالأيام والساعات والدقائق والثواني والحصول على المدة الإجمالية بشكل فوري."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "كيف أجمع الساعات والدقائق والثواني؟",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "أدخل الأيام أو الساعات أو الدقائق أو الثواني في حاسبة المدة، ويمكنك إضافة أكثر من صف، ثم اضغط على حساب المجموع لمعرفة إجمالي الوقت."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "هل يمكن استخدام الموقع كـ Time Calculator؟",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "نعم. الموقع يعمل كـ Time Calculator لجمع المدد الزمنية المختلفة، بما في ذلك الأيام والساعات والدقائق والثواني."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "كيف أحسب مدة فيديوهات YouTube؟",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "الصق رابط فيديو YouTube في الحاسبة وأضفه إلى القائمة. يمكنك إضافة عدة فيديوهات ثم حساب إجمالي مدة جميع الفيديوهات معًا."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "كيف أحسب مدة Playlist على YouTube؟",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "الصق رابط قائمة التشغيل Playlist في الحاسبة، وسيتم حساب إجمالي مدة فيديوهات قائمة التشغيل لمعرفة الوقت المطلوب لمشاهدتها كاملة."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "هل يمكن حساب مدة قوائم التشغيل على YouTube؟",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "نعم، تدعم الأداة حساب مدة قوائم التشغيل على YouTube، بالإضافة إلى حساب مدة فيديو واحد أو مجموعة من الفيديوهات."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "هل حاسبة الوقت مجانية؟",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "نعم، حاسبة الوقت والمدة مجانية ويمكن استخدامها مباشرة من المتصفح دون الحاجة إلى إنشاء حساب."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "هل يتم حفظ عمليات الحساب؟",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "يتم حفظ آخر عملياتك محليًا على جهازك حتى تتمكن من الرجوع إليها لاحقًا، دون الحاجة إلى إنشاء حساب."
+            }
+          }
+        ]
       }
     ]
   }
@@ -284,6 +356,120 @@
           <button class="text-button" id="clearHistoryBtn" type="button">🗑 مسح السجل</button>
         </div>
         <div id="historyList" class="history-list" aria-live="polite"></div>
+      </section>
+
+      <section class="faq-section" id="faq" aria-labelledby="faqTitle">
+        <div class="section-heading faq-heading">
+          <div>
+            <span class="section-kicker">الأسئلة الشائعة</span>
+            <h2 id="faqTitle">أسئلة شائعة عن حاسبة الوقت والمدة</h2>
+          </div>
+          <p>إجابات سريعة حول جمع الوقت وحساب مدة فيديوهات YouTube وقوائم التشغيل.</p>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary>
+              <span>ما هي حاسبة الوقت؟</span>
+              <span class="faq-icon" aria-hidden="true">＋</span>
+            </summary>
+            <div class="faq-answer">
+              <p>
+                حاسبة الوقت هي أداة مجانية تساعدك على جمع عدة مدد زمنية بالأيام والساعات والدقائق والثواني
+                والحصول على المدة الإجمالية بشكل فوري.
+              </p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              <span>كيف أجمع الساعات والدقائق والثواني؟</span>
+              <span class="faq-icon" aria-hidden="true">＋</span>
+            </summary>
+            <div class="faq-answer">
+              <p>
+                أدخل الأيام أو الساعات أو الدقائق أو الثواني في حاسبة المدة، ويمكنك إضافة أكثر من صف،
+                ثم اضغط على «حساب المجموع» لمعرفة إجمالي الوقت.
+              </p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              <span>هل يمكن استخدام الموقع كـ <span lang="en">Time Calculator</span>؟</span>
+              <span class="faq-icon" aria-hidden="true">＋</span>
+            </summary>
+            <div class="faq-answer">
+              <p>
+                نعم. الموقع يعمل كـ <span lang="en">Time Calculator</span> لجمع المدد الزمنية المختلفة،
+                بما في ذلك الأيام والساعات والدقائق والثواني.
+              </p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              <span>كيف أحسب مدة فيديوهات YouTube؟</span>
+              <span class="faq-icon" aria-hidden="true">＋</span>
+            </summary>
+            <div class="faq-answer">
+              <p>
+                الصق رابط فيديو YouTube في الحاسبة وأضفه إلى القائمة. يمكنك إضافة عدة فيديوهات ثم حساب
+                إجمالي مدة جميع الفيديوهات معًا.
+              </p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              <span>كيف أحسب مدة Playlist على YouTube؟</span>
+              <span class="faq-icon" aria-hidden="true">＋</span>
+            </summary>
+            <div class="faq-answer">
+              <p>
+                الصق رابط قائمة التشغيل Playlist في الحاسبة، وسيتم حساب إجمالي مدة فيديوهات قائمة التشغيل
+                لمعرفة الوقت المطلوب لمشاهدتها كاملة.
+              </p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              <span>هل يمكن حساب مدة قوائم التشغيل على YouTube؟</span>
+              <span class="faq-icon" aria-hidden="true">＋</span>
+            </summary>
+            <div class="faq-answer">
+              <p>
+                نعم، تدعم الأداة حساب مدة قوائم التشغيل على YouTube، بالإضافة إلى حساب مدة فيديو واحد
+                أو مجموعة من الفيديوهات.
+              </p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              <span>هل حاسبة الوقت مجانية؟</span>
+              <span class="faq-icon" aria-hidden="true">＋</span>
+            </summary>
+            <div class="faq-answer">
+              <p>
+                نعم، حاسبة الوقت والمدة مجانية ويمكن استخدامها مباشرة من المتصفح دون الحاجة إلى إنشاء حساب.
+              </p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              <span>هل يتم حفظ عمليات الحساب؟</span>
+              <span class="faq-icon" aria-hidden="true">＋</span>
+            </summary>
+            <div class="faq-answer">
+              <p>
+                يتم حفظ آخر عملياتك محليًا على جهازك حتى تتمكن من الرجوع إليها لاحقًا، دون الحاجة إلى إنشاء حساب.
+              </p>
+            </div>
+          </details>
+        </div>
       </section>
     </main>
 
