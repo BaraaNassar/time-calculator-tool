@@ -6,61 +6,93 @@
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <title>حاسبة الوقت والمدة | جمع الساعات والدقائق وحساب مدة فيديوهات YouTube</title>
+  <title>حاسبة الوقت والمدة | Time Calculator | حساب مدة فيديوهات YouTube</title>
 
   <meta name="description"
-    content="حاسبة وقت عربية مجانية لجمع الأيام والساعات والدقائق والثواني، وحساب إجمالي مدة فيديوهات وقوائم تشغيل YouTube بسهولة.">
+    content="حاسبة الوقت والمدة (Time Calculator) مجانية لجمع الوقت والساعات والدقائق والثواني، وحساب مدة فيديوهات YouTube ومدة Playlist وقوائم التشغيل بسهولة.">
 
-  <meta name="robots" content="index, follow">
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+  <meta name="googlebot" content="index, follow">
 
   <link rel="canonical" href="https://time-calculator-tool.netlify.app/">
 
   <meta name="author" content="Baraa">
-
   <meta name="theme-color" content="#0b1020">
 
   <!-- Open Graph -->
   <meta property="og:type" content="website">
   <meta property="og:locale" content="ar_PS">
-
+  <meta property="og:locale:alternate" content="en_US">
   <meta property="og:title" content="حاسبة الوقت والمدة | Time Calculator">
-
   <meta property="og:description"
-    content="اجمع الأيام والساعات والدقائق والثواني واحسب إجمالي مدة فيديوهات وقوائم تشغيل YouTube.">
-
+    content="اجمع الوقت والمدد واحسب مدة فيديوهات YouTube ومدة Playlist وقوائم التشغيل في أداة عربية مجانية وسريعة.">
   <meta property="og:url" content="https://time-calculator-tool.netlify.app/">
-
-  <meta property="og:site_name" content="حاسبة الوقت">
+  <meta property="og:site_name" content="حاسبة الوقت | Time Calculator">
+  <meta property="og:image" content="https://time-calculator-tool.netlify.app/logo.png">
 
   <!-- Twitter / X -->
   <meta name="twitter:card" content="summary">
-
-  <meta name="twitter:title" content="حاسبة الوقت والمدة">
-
-  <meta name="twitter:description" content="حاسبة عربية لجمع المدد وحساب مدة فيديوهات وقوائم تشغيل YouTube.">
+  <meta name="twitter:title" content="حاسبة الوقت والمدة | Time Calculator">
+  <meta name="twitter:description"
+    content="جمع الوقت وحساب المدة وحساب مدة فيديوهات YouTube وقوائم التشغيل بسهولة.">
+  <meta name="twitter:image" content="https://time-calculator-tool.netlify.app/logo.png">
 
   <!-- Structured Data -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "WebApplication",
-    "name": "حاسبة الوقت",
-    "alternateName": "Time Calculator",
-    "url": "https://time-calculator-tool.netlify.app/",
-    "description": "حاسبة عربية مجانية لجمع المدد الزمنية وحساب إجمالي مدة فيديوهات وقوائم تشغيل YouTube.",
-    "applicationCategory": "UtilityApplication",
-    "operatingSystem": "Any",
-    "inLanguage": "ar",
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "USD"
-    }
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://time-calculator-tool.netlify.app/#website",
+        "url": "https://time-calculator-tool.netlify.app/",
+        "name": "حاسبة الوقت",
+        "alternateName": [
+          "Time Calculator",
+          "حاسبة المدة",
+          "جمع الوقت"
+        ],
+        "inLanguage": ["ar", "en"]
+      },
+      {
+        "@type": "WebApplication",
+        "@id": "https://time-calculator-tool.netlify.app/#app",
+        "name": "حاسبة الوقت والمدة",
+        "alternateName": "Time Calculator",
+        "url": "https://time-calculator-tool.netlify.app/",
+        "description": "حاسبة عربية مجانية لجمع الوقت والمدد الزمنية وحساب مدة فيديوهات YouTube ومدة Playlist وقوائم التشغيل.",
+        "applicationCategory": "UtilityApplication",
+        "operatingSystem": "Any",
+        "inLanguage": ["ar", "en"],
+        "isAccessibleForFree": true,
+        "keywords": [
+          "حاسبة الوقت",
+          "Time Calculator",
+          "حاسبة المدة",
+          "جمع الوقت",
+          "حساب فيديوهات يوتيوب",
+          "حساب مدة فيديوهات YouTube",
+          "حساب مدة Playlist YouTube",
+          "حساب مدة قوائم التشغيل",
+          "YouTube Playlist Duration Calculator"
+        ],
+        "featureList": [
+          "جمع الأيام والساعات والدقائق والثواني",
+          "حساب إجمالي المدد الزمنية",
+          "حساب مدة فيديوهات YouTube",
+          "حساب مدة Playlist وقوائم تشغيل YouTube"
+        ],
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      }
+    ]
   }
   </script>
 
   <link rel="icon" type="image/png" href="favicon1.png">
-
   <link rel="stylesheet" href="css/style.css">
 
   <script src="js/history.js" defer></script>
@@ -97,13 +129,13 @@
       <section class="hero" aria-labelledby="pageTitle">
         <div class="eyebrow"><span></span> أداتان، نتيجة واحدة دقيقة</div>
         <h1 id="pageTitle">
-          حاسبة الوقت والمدة
+          حاسبة الوقت والمدة <span lang="en">Time Calculator</span>
           <br>
-          <span>اجمع الساعات والدقائق واحسب مدة فيديوهات YouTube</span>
+          <span>جمع الوقت وحساب مدة فيديوهات YouTube وقوائم التشغيل</span>
         </h1>
         <p>
-          حاسبة وقت عربية مجانية لجمع الأيام والساعات والدقائق والثواني،
-          وحساب إجمالي مدة فيديوهات أو قوائم تشغيل YouTube بسهولة،
+          استخدم حاسبة الوقت لجمع الأيام والساعات والدقائق والثواني، أو لحساب مجموع المدد الزمنية بسرعة.
+          ويمكنك أيضًا حساب مدة فيديوهات YouTube وحساب مدة Playlist أو قائمة تشغيل كاملة،
           مع حفظ آخر عملياتك محليًا على جهازك.
         </p>
         <div class="feature-pills" aria-label="مزايا الأداة">
@@ -120,7 +152,7 @@
             <div>
               <span class="card-kicker">إدخال يدوي</span>
               <h2 id="timeCalculatorTitle">حاسبة المدة</h2>
-              <p>أضف عددًا غير محدود من المدد وسنجمعها بدقة.</p>
+              <p>اجمع الوقت والمدد بالأيام والساعات والدقائق والثواني واحصل على إجمالي المدة فورًا.</p>
             </div>
           </div>
 
@@ -155,8 +187,8 @@
             <div class="card-icon" aria-hidden="true">▶</div>
             <div>
               <span class="card-kicker">YouTube · فيديو أو Playlist</span>
-              <h2 id="videoCalculatorTitle">حاسبة روابط YouTube</h2>
-              <p>اجمع فيديوهات منفردة أو احسب قائمة تشغيل كاملة.</p>
+              <h2 id="videoCalculatorTitle">حساب مدة فيديوهات YouTube وPlaylist</h2>
+              <p>احسب مدة فيديوهات YouTube أو إجمالي مدة Playlist وقوائم التشغيل كاملة.</p>
             </div>
           </div>
 
@@ -211,6 +243,34 @@
             <div class="result-meta"><span class="result-dot result-dot-purple"></span> مجموع الفيديوهات</div>
             <div class="result-placeholder">0</div>
             <p>أضف روابطك ثم اضغط «حساب المجموع».</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="results-section seo-section" aria-labelledby="aboutToolTitle">
+        <div class="section-heading">
+          <div>
+            <span class="section-kicker">عن الأداة</span>
+            <h2 id="aboutToolTitle">حاسبة الوقت، جمع الوقت وحساب مدة فيديوهات YouTube</h2>
+          </div>
+          <p>أداة مجانية تجمع الوقت وتحسب مدد الفيديوهات وقوائم التشغيل.</p>
+        </div>
+
+        <div class="results-grid">
+          <article class="result-card">
+            <h3>حاسبة الوقت والمدة - <span lang="en">Time Calculator</span></h3>
+            <p>
+              إذا كنت تبحث عن حاسبة الوقت، حاسبة المدة أو طريقة جمع الوقت،
+              يمكنك إدخال الأيام والساعات والدقائق والثواني وجمع أي عدد من المدد الزمنية للحصول على المجموع مباشرة.
+            </p>
+          </article>
+
+          <article class="result-card">
+            <h3>حساب مدة فيديوهات YouTube ومدة Playlist</h3>
+            <p>
+              أضف رابط فيديو YouTube أو رابط Playlist لحساب مدة فيديوهات YouTube،
+              ومعرفة إجمالي مدة قائمة التشغيل أو مجموع عدة فيديوهات في مكان واحد.
+            </p>
           </article>
         </div>
       </section>
